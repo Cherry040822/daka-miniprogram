@@ -1,0 +1,44 @@
+.hero {
+  padding: 40rpx 8rpx 48rpx;
+}
+
+.hero-title {
+  font-size: 52rpx;
+  font-weight: 700;
+  color: #1F2430;
+}
+
+.hero-sub {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #9099AE;
+  line-height: 1.6;
+}
+
+.role {
+  border: 2rpx solid #EDEFF6;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.role-active {
+  border-color: #4A6CF7;
+  background: #F7F9FF;
+}
+
+.role-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.role-desc {
+  font-size: 24rpx;
+  color: #9099AE;
+  line-height: 1.5;
+}
+
+.tip {
+  margin-top: 8rpx;
+}

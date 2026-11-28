@@ -1,0 +1,72 @@
+<view class="container">
+  <view class="hello">
+    <view class="hello-title">你好，{{user.nickname || '朋友'}}</view>
+    <view class="hello-sub">{{todayText}} · {{isChecker ? '今天也要坚持' : '来看盯 ' + partnerName + ' 的进度'}}</view>
+  </view>
+
+  <!-- 打卡者视角 -->
+  <block wx:if="{{isChecker}}">
+    <view class="card">
+      <view class="row">
+        <view>
+          <view class="section-title" style="margin-bottom:8rpx;">今日打卡</view>
+          <view class="muted">共 {{items.length}} 项，已完成 {{doneCount}} 项</view>
+        </view>
+        <button class="btn btn-sm btn-plain" bindtap="goItems">管理打卡项</button>
+      </view>
+    </view>
+
+    <view class="card item-card" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="tapItem">
+      <view class="row">
+        <view class="flex1">
+          <view class="item-name">{{item.name}}</view>
+          <view class="muted" style="margin-top:8rpx;">
+            {{item.scheduleType === 'DAILY' ? '每天' : '每周 ' + (item.weekdays[0] || '') + ' 等'}}
+            <text wx:if="{{item.record}}"> · {{item.record.type === 'CHECK' ? '已打卡' : '已补卡'}}{{item.record.note ? ' · ' + item.record.note : ''}}</text>
+          </view>
+        </view>
+        <view class="tag {{item.record && item.record.type === 'CHECK' ? 'tag-green' : (item.record ? 'tag-orange' : (item.dueToday ? 'tag-blue' : 'tag-grey'))}}">
+          {{item.record && item.record.type === 'CHECK' ? '已打卡' : (item.record ? '已补卡' : (item.dueToday ? '去打卡' : '今日无需'))}}
+        </view>
+      </view>
+      <view class="item-foot" wx:if="{{!item.record && item.dueToday}}">
+        <text class="makeup-link" catchtap="goMakeup">漏打？去日历补卡</text>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!loading && items.length === 0}}">
+      还没有打卡项，点右上角「管理打卡项」新建一个吧
+    </view>
+  </block>
+
+  <!-- 监管者视角 -->
+  <block wx:else>
+    <view class="card">
+      <view class="section-title" style="margin-bottom:8rpx;">{{partnerName}} 今日进度</view>
+      <view class="progress-row">
+        <view class="progress-num">{{partnerDone}}<text class="progress-total">/{{partnerDue}}</text></view>
+        <view class="muted">项已完成</view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{partnerItems.length > 0}}">
+      <view class="section-title">打卡项明细</view>
+      <view class="partner-item" wx:for="{{partnerItems}}" wx:key="id">
+        <view class="flex1">
+          <view class="item-name">{{item.name}}</view>
+          <view class="muted" wx:if="{{item.record}}" style="margin-top:6rpx;">
+            {{item.record.type === 'CHECK' ? '已打卡' : '已补卡'}} · {{item.record.createdAt}}
+            <text wx:if="{{item.record.note}}"> · {{item.record.note}}</text>
+          </view>
+        </view>
+        <view class="tag {{item.record && item.record.type === 'CHECK' ? 'tag-green' : (item.record ? 'tag-orange' : 'tag-red')}}">
+          {{item.record && item.record.type === 'CHECK' ? '已完成' : (item.record ? '补卡' : '未打卡')}}
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!loading && partnerItems.length === 0}}">
+      {{partnerName}} 还没有设置打卡项
+    </view>
+  </block>
+</view>

@@ -1,0 +1,44 @@
+<view class="container">
+  <view class="card head-card">
+    <view class="row">
+      <view>
+        <view class="section-title" style="margin-bottom:8rpx;">
+          {{isChecker ? '我的日报' : partnerName + ' 的日报'}}
+        </view>
+        <view class="muted">每天 00:05 自动结算前一天的漏卡情况</view>
+      </view>
+      <button wx:if="{{!isChecker}}" class="btn btn-sm btn-plain" bindtap="settleToday">补结算</button>
+    </view>
+  </view>
+
+  <view class="card report" wx:for="{{reports}}" wx:key="id" data-id="{{item.id}}" bindtap="toggle">
+    <view class="row">
+      <view class="row-center">
+        <view class="date-badge {{item.allDone ? 'badge-green' : 'badge-red'}}">
+          <view class="date-num">{{item.dateShort}}</view>
+        </view>
+        <view style="margin-left:20rpx;">
+          <view class="report-title">{{item.allDone ? '全部完成' : '漏卡 ' + item.missed + ' 项'}}</view>
+          <view class="muted" style="margin-top:6rpx;">
+            应打 {{item.expectedCount}} · 已打 {{item.checkedCount}} · 漏后补 {{item.missedMadeUpCount}}
+          </view>
+        </view>
+      </view>
+      <view class="arrow {{expandedId === item.id ? 'arrow-up' : ''}}">⌄</view>
+    </view>
+
+    <view class="detail" wx:if="{{expandedId === item.id}}">
+      <view class="divider"></view>
+      <view class="detail-row" wx:for="{{item.details}}" wx:for-item="d" wx:key="itemId">
+        <view class="flex1">{{d.itemName}}</view>
+        <view class="tag {{d.checked ? 'tag-green' : (d.madeUp ? 'tag-orange' : 'tag-red')}}">
+          {{d.checked ? '已打卡' : (d.madeUp ? '漏卡已补' : '漏卡')}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{reports.length === 0}}">
+    还没有日报，明天 00:05 之后这里会出现第一份
+  </view>
+</view>

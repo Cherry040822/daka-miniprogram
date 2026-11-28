@@ -1,0 +1,54 @@
+<view class="container">
+  <button class="btn" bindtap="openCreate">新建打卡项</button>
+
+  <view class="card" style="margin-top:24rpx;" wx:for="{{items}}" wx:key="id">
+    <view class="row">
+      <view class="flex1">
+        <view class="item-name">{{item.name}}</view>
+        <view class="muted" style="margin-top:8rpx;">
+          {{item.scheduleType === 'DAILY' ? '每天打卡' : '每周 ' + item.weekdays.join('、') + ' 打卡'}}
+        </view>
+      </view>
+      <view class="ops">
+        <text class="op" data-id="{{item.id}}" bindtap="openEdit">编辑</text>
+        <text class="op op-danger" data-id="{{item.id}}" bindtap="remove">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{items.length === 0}}">还没有打卡项，点击上面的按钮新建</view>
+</view>
+
+<!-- 编辑弹层 -->
+<view class="mask" wx:if="{{showEditor}}" bindtap="closeEditor">
+  <view class="sheet" catchtap="stopPropagation">
+    <view class="sheet-title">{{editingId ? '编辑打卡项' : '新建打卡项'}}</view>
+
+    <view class="field-label">名称</view>
+    <input placeholder="例如：早起 / 健身 / 读书" maxlength="32" value="{{form.name}}" bindinput="onName" />
+
+    <view class="field-label">频率</view>
+    <view class="type-row">
+      <view class="type {{form.scheduleType === 'DAILY' ? 'type-active' : ''}}" data-type="DAILY" bindtap="onType">每天</view>
+      <view class="type {{form.scheduleType === 'WEEKLY' ? 'type-active' : ''}}" data-type="WEEKLY" bindtap="onType">指定星期</view>
+    </view>
+
+    <view wx:if="{{form.scheduleType === 'WEEKLY'}}">
+      <view class="field-label">选择星期</view>
+      <view class="week-row">
+        <view
+          wx:for="{{weekLabels}}"
+          wx:key="index"
+          class="week-day {{form.weekdays.indexOf(index + 1) >= 0 ? 'week-active' : ''}}"
+          data-day="{{index + 1}}"
+          bindtap="toggleWeekday"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <button class="btn btn-ghost flex1" bindtap="closeEditor">取消</button>
+      <button class="btn flex1" style="margin-left:20rpx;" bindtap="save">保存</button>
+    </view>
+  </view>
+</view>

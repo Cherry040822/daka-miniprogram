@@ -1,0 +1,187 @@
+.month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28rpx;
+}
+
+.month-text {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.month-nav {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 58rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: #4A6CF7;
+  background: #EEF1FE;
+  border-radius: 50%;
+}
+
+.week-head {
+  display: flex;
+  margin-bottom: 12rpx;
+}
+
+.week-cell {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: #A8B0C2;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.cell {
+  width: 14.28%;
+  height: 88rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 16rpx;
+}
+
+.cell-day {
+  font-size: 28rpx;
+  color: #1F2430;
+}
+
+.cell-blank {
+  background: transparent;
+}
+
+.cell-DONE {
+  background: #E8F8F0;
+}
+
+.cell-DONE .cell-day {
+  color: #14A05F;
+  font-weight: 600;
+}
+
+.cell-MADE_UP {
+  background: #FFF4E6;
+}
+
+.cell-MISSED {
+  background: #FFEDED;
+}
+
+.cell-MISSED .cell-day {
+  color: #E5484D;
+}
+
+.cell-PARTIAL {
+  background: #EEF1FE;
+}
+
+.cell-FUTURE .cell-day {
+  color: #C9D2EA;
+}
+
+.cell-today {
+  border: 2rpx solid #4A6CF7;
+}
+
+.cell-selected {
+  box-shadow: 0 0 0 3rpx rgba(74, 108, 247, 0.35);
+}
+
+.cell-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  margin-top: 4rpx;
+}
+
+.dot-orange {
+  background: #E48B1A;
+}
+
+.dot-red {
+  background: #E5484D;
+}
+
+.dot-blue {
+  background: #4A6CF7;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #F0F2F8;
+}
+
+.record:last-child {
+  border-bottom: none;
+}
+
+.record-name {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.record-time {
+  font-size: 22rpx;
+  color: #A8B0C2;
+  margin-left: 16rpx;
+}
+
+.legend {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F0F2F8;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: #9099AE;
+}
+
+.legend-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 4rpx;
+  margin-right: 8rpx;
+}
+
+.dot-green {
+  background: #14A05F;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.chip {
+  padding: 14rpx 28rpx;
+  border-radius: 999rpx;
+  background: #F7F8FC;
+  font-size: 26rpx;
+  color: #6B7488;
+}
+
+.chip-active {
+  background: #EEF1FE;
+  color: #4A6CF7;
+  font-weight: 600;
+}
+
+.flex1 {
+  flex: 1;
+}

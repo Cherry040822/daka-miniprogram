@@ -1,0 +1,26 @@
+<view class="container">
+  <view class="hero">
+    <view class="hero-title">双人打卡</view>
+    <view class="hero-sub">你打卡，我监督，两个人互相盯着才不容易放弃</view>
+  </view>
+
+  <view class="card">
+    <view class="title">你的昵称</view>
+    <input placeholder="对方会看到这个名字" maxlength="16" value="{{nickname}}" bindinput="onNickname" />
+  </view>
+
+  <view class="card">
+    <view class="title">选择角色</view>
+    <view class="role {{role === 'CHECKER' ? 'role-active' : ''}}" data-role="CHECKER" bindtap="onPickRole">
+      <view class="role-name">我是打卡者</view>
+      <view class="role-desc">设置打卡项、打卡、补卡、查看自己的统计</view>
+    </view>
+    <view class="role {{role === 'SUPERVISOR' ? 'role-active' : ''}}" data-role="SUPERVISOR" bindtap="onPickRole">
+      <view class="role-name">我是监管者</view>
+      <view class="role-desc">查看对方每日日报、漏卡情况、打卡记录</view>
+    </view>
+    <view class="muted tip">角色注册后不可自行更改，请确认好再提交。</view>
+  </view>
+
+  <button class="btn" bindtap="onSubmit" disabled="{{submitting}}">进入</button>
+</view>

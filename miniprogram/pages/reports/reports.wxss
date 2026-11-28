@@ -1,0 +1,57 @@
+.head-card {
+  padding: 28rpx;
+}
+
+.report {
+  padding: 24rpx 28rpx;
+}
+
+.date-badge {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-green {
+  background: #E8F8F0;
+}
+
+.badge-red {
+  background: #FFEDED;
+}
+
+.date-num {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #1F2430;
+}
+
+.report-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.arrow {
+  color: #C9D2EA;
+  font-size: 40rpx;
+  transition: transform 0.2s;
+  transform: rotate(0deg);
+}
+
+.arrow-up {
+  transform: rotate(180deg);
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+}
+
+.flex1 {
+  flex: 1;
+  font-size: 28rpx;
+}

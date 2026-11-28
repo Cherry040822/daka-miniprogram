@@ -1,0 +1,61 @@
+<view class="container">
+  <view class="range-bar">
+    <view
+      wx:for="{{ranges}}"
+      wx:key="key"
+      class="range {{activeRange === item.key ? 'range-active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="switchRange"
+    >{{item.label}}</view>
+  </view>
+
+  <block wx:if="{{stats}}">
+    <view class="card">
+      <view class="section-title">{{isChecker ? '我的完成情况' : partnerName + ' 的完成情况'}}</view>
+      <view class="overview">
+        <view class="ov-item">
+          <view class="ov-num">{{stats.checkedDays}}</view>
+          <view class="muted">已打卡</view>
+        </view>
+        <view class="ov-item">
+          <view class="ov-num num-red">{{stats.missedDays}}</view>
+          <view class="muted">漏打卡</view>
+        </view>
+        <view class="ov-item">
+          <view class="ov-num num-orange">{{stats.missedMadeUpDays}}</view>
+          <view class="muted">漏后已补</view>
+        </view>
+        <view class="ov-item">
+          <view class="ov-num num-red">{{stats.missedOpenDays}}</view>
+          <view class="muted">漏未补</view>
+        </view>
+      </view>
+      <view class="muted" style="margin-top:16rpx;">
+        统计区间 {{stats.startDate}} ~ {{stats.endDate}}，应打卡 {{stats.expectedDays}} 天
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">逐项明细</view>
+      <view wx:if="{{stats.items.length === 0}}" class="muted">暂无可统计的打卡项</view>
+      <view class="stat-item" wx:for="{{stats.items}}" wx:key="itemId">
+        <view class="row">
+          <view class="stat-name">{{item.itemName}}</view>
+          <view class="stat-rate">{{item.rate}}%</view>
+        </view>
+        <view class="bar">
+          <view class="bar-fill" style="width: {{item.rate}}%;"></view>
+        </view>
+        <view class="stat-detail">
+          <text class="stat-chip">应打 {{item.expectedDays}}</text>
+          <text class="stat-chip chip-green">已打 {{item.checkedDays}}</text>
+          <text class="stat-chip chip-red">漏打 {{item.missedDays}}</text>
+          <text class="stat-chip chip-orange">漏后补 {{item.missedMadeUpDays}}</text>
+          <text class="stat-chip chip-red">漏未补 {{item.missedOpenDays}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:if="{{!stats}}">加载中...</view>
+</view>

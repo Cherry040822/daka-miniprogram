@@ -1,0 +1,46 @@
+<view class="container">
+  <view class="card">
+    <view class="row">
+      <view>
+        <view class="title" style="margin-bottom:8rpx;">我的身份</view>
+        <view class="muted">角色：{{myRoleText}}</view>
+      </view>
+      <view class="tag tag-blue">{{user.nickname || '未命名'}}</view>
+    </view>
+    <view class="divider"></view>
+    <view class="muted">我的身份码（复制发给对方）</view>
+    <view class="code">{{myCode}}</view>
+    <button class="btn btn-ghost btn-sm" bindtap="copyMyCode">复制身份码</button>
+  </view>
+
+  <view class="card">
+    <view class="title">发起绑定</view>
+    <view class="muted" style="margin-bottom:20rpx;">
+      输入对方的身份码，由对方在小程序里确认后生效
+    </view>
+    <input placeholder="粘贴对方的身份码" value="{{partnerCode}}" bindinput="onPartnerCode" />
+    <button class="btn" style="margin-top:24rpx;" bindtap="invite">发送绑定申请</button>
+  </view>
+
+  <view class="card" wx:if="{{pending.length > 0}}">
+    <view class="title">待我确认（{{pending.length}}）</view>
+    <view class="pending-item" wx:for="{{pending}}" wx:key="id">
+      <view class="flex1">
+        <view class="pending-name">{{item.checkerNickname || '对方'}} 想和你绑定</view>
+        <view class="muted">对方角色：{{item.initiatorOpenid === item.checkerOpenid ? '打卡者' : '监管者'}}</view>
+      </view>
+      <button class="btn btn-sm btn-ghost" style="margin-right:16rpx;" data-id="{{item.id}}" data-accept="{{false}}" bindtap="confirm">拒绝</button>
+      <button class="btn btn-sm" data-id="{{item.id}}" data-accept="{{true}}" bindtap="confirm">同意</button>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{user.bindStatus === 'ACTIVE'}}">
+    <view class="row">
+      <view>
+        <view class="title" style="margin-bottom:8rpx;">已绑定</view>
+        <view class="muted">伙伴：{{user.partnerNickname || '未命名'}}</view>
+      </view>
+      <button class="btn btn-sm btn-ghost" bindtap="goHome">回到首页</button>
+    </view>
+  </view>
+</view>
