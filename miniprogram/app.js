@@ -9,6 +9,15 @@ App({
   },
 
   onLaunch() {
+    if (!wx.cloud) {
+      console.error('当前基础库不支持云开发，请使用 2.23.0 及以上版本');
+    } else {
+      // 必须初始化，否则 callContainer 无法调用
+      wx.cloud.init({
+        env: this.globalData.env,
+        traceUser: true
+      });
+    }
     this.login().catch(() => {});
   },
 
