@@ -26,7 +26,8 @@ Page({
         wx.reLaunch({ url: '/pages/login/login' });
         return;
       }
-      if (user.bindStatus !== 'ACTIVE') {
+      // 监管者没绑定打卡者时无事可做，去绑定页
+      if (user.role === 'SUPERVISOR' && user.bindStatus !== 'ACTIVE') {
         wx.reLaunch({ url: '/pages/bind/bind' });
         return;
       }
@@ -155,6 +156,10 @@ Page({
 
   goItems() {
     wx.navigateTo({ url: '/pages/items/items' });
+  },
+
+  goBind() {
+    wx.navigateTo({ url: '/pages/bind/bind' });
   },
 
   onPullDownRefresh() {

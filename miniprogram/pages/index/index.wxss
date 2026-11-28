@@ -17,6 +17,17 @@
   padding: 28rpx;
 }
 
+.unbound-card {
+  background: #FFFBF2;
+  border: 1rpx solid #FFE8C4;
+}
+
+.unbound-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #B87400;
+}
+
 .item-name {
   font-size: 30rpx;
   font-weight: 600;

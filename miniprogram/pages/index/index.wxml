@@ -6,6 +6,16 @@
 
   <!-- 打卡者视角 -->
   <block wx:if="{{isChecker}}">
+    <view class="card unbound-card" wx:if="{{user.bindStatus !== 'ACTIVE'}}" bindtap="goBind">
+      <view class="row">
+        <view class="flex1">
+          <view class="unbound-title">还没绑定监管者</view>
+          <view class="muted" style="margin-top:6rpx;">你可以先打卡，绑定后对方就能看到你的日报</view>
+        </view>
+        <view class="tag tag-orange">去绑定</view>
+      </view>
+    </view>
+
     <view class="card">
       <view class="row">
         <view>
