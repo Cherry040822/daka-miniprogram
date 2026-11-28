@@ -4,15 +4,15 @@
 
 ```
 打卡记录/
-├── server/                    Spring Boot 后端（云托管部署）
+├── Dockerfile                 云托管构建入口（指向 server/）
+├── container.config.json      云托管容器配置
+├── server/                    Spring Boot 后端
 │   ├── src/main/java/com/daka/
 │   │   ├── domain/            5 张表实体
 │   │   ├── repo/              JPA 仓储
 │   │   ├── service/           业务逻辑 + 每日结算定时任务
 │   │   ├── web/               REST 接口
 │   │   └── dto/               请求/响应结构
-│   ├── Dockerfile             云托管构建用
-│   ├── container.config.json  云托管容器配置
 │   └── pom.xml
 └── miniprogram/               微信小程序
     ├── app.js / app.json / app.wxss
@@ -46,21 +46,38 @@ mvn spring-boot:run          # 默认 8080，H2 内存库，重启数据清空
 curl http://localhost:8080/api/user/me -H "X-Debug-Openid: test1"
 ```
 
-### 2. 部署到云托管
+### 2. 部署到云托管（已完成）
 
-代码推到你云托管的代码源仓库（当前模板是 GitHub），云托管会自动按 `Dockerfile` 构建。
+当前状态：
 
-**必须配置的环境变量**（云托管控制台 → 服务设置 → 环境变量）：
+| 项 | 值 |
+|---|---|
+| GitHub 仓库 | https://github.com/Cherry040822/daka-miniprogram （public） |
+| 云托管服务 | `springboot-yqei` |
+| 环境 | `prod-d1g469fl7e4a47b2a` |
+| 线上版本 | `springboot-yqei-002` |
+| 公网域名 | https://springboot-yqei-356168-9-1543981963.sh.run.tcloudbase.com |
+| 数据库内网地址 | `10.32.109.77:3306`（MySQL 5.7） |
+
+**自动构建已生效**：云托管已在仓库中注册 Webhook（`webhook.tcloudbase.com`，监听 `push`）。
+以后直接 `git push` 到 `main`，云托管会自动拉代码、构建镜像、部署。
+
+```bash
+git add .
+git commit -m "你的改动"
+git push
+# 之后去云托管「部署发布」页看构建进度即可
+```
+
+**环境变量**（云托管控制台 → 服务 → 服务设置 → 环境变量）：
 
 | 变量名 | 值 |
 |---|---|
-| `MYSQL_ADDRESS` | `数据库内网地址:3306`（控制台数据库详情里可查） |
+| `MYSQL_ADDRESS` | `10.32.109.77:3306` |
 | `MYSQL_USERNAME` | `root` |
 | `MYSQL_PASSWORD` | 你的数据库密码 |
-| `MYSQL_DATABASE` | `daka`（不存在会自动创建，需数据库允许） |
+| `MYSQL_DATABASE` | `daka` |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
-
-`container.config.json` 里已把 `SPRING_PROFILES_ACTIVE=prod` 和端口 80 写进镜像默认值，环境变量可覆盖。
 
 **建表**：启动时 JPA `ddl-auto: update` 自动建 5 张表，无需手动执行 SQL。
 

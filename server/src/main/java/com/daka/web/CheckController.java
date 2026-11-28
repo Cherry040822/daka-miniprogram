@@ -129,11 +129,14 @@ public class CheckController {
         return toVO(r, itemMap);
     }
 
+    private static final java.time.format.DateTimeFormatter TIME_FMT =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
     private Dtos.RecordVO toVO(DakaRecord r, Map<Long, DakaItem> itemMap) {
         DakaItem item = itemMap.get(r.getItemId());
         return new Dtos.RecordVO(r.getId(), r.getItemId(),
                 item == null ? "已删除" : item.getName(),
                 r.getCheckDate().toString(), r.getType().name(), r.getNote(),
-                r.getCreatedAt() == null ? null : r.getCreatedAt().toString().replace('T', ' '));
+                r.getCreatedAt() == null ? null : r.getCreatedAt().format(TIME_FMT));
     }
 }
