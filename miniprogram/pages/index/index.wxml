@@ -28,17 +28,23 @@
 
     <view class="card item-card" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="tapItem">
       <view class="row">
-        <view class="flex1">
-          <view class="item-name">{{item.name}}</view>
+        <image wx:if="{{item.coverImage}}" class="item-cover" src="{{item.coverImage}}" mode="aspectFill" />
+        <view class="flex1" style="margin-left:{{item.coverImage ? '20rpx' : '0'}};">
+          <view class="row-center">
+            <view class="item-name">{{item.name}}</view>
+            <text wx:if="{{item.imageRequired}}" class="tag tag-orange mini-tag">需图</text>
+          </view>
           <view class="muted" style="margin-top:8rpx;">
             {{item.scheduleType === 'DAILY' ? '每天' : '每周 ' + (item.weekdays[0] || '') + ' 等'}}
+            <text wx:if="{{item.windowText}}"> · {{item.windowText}}</text>
             <text wx:if="{{item.record}}"> · {{item.record.type === 'CHECK' ? '已打卡' : '已补卡'}}{{item.record.note ? ' · ' + item.record.note : ''}}</text>
           </view>
         </view>
-        <view class="tag {{item.record && item.record.type === 'CHECK' ? 'tag-green' : (item.record ? 'tag-orange' : (item.dueToday ? 'tag-blue' : 'tag-grey'))}}">
-          {{item.record && item.record.type === 'CHECK' ? '已打卡' : (item.record ? '已补卡' : (item.dueToday ? '去打卡' : '今日无需'))}}
+        <view class="tag {{item.record && item.record.type === 'CHECK' ? 'tag-green' : (item.record ? 'tag-orange' : (!item.inWindow ? 'tag-grey' : (item.dueToday ? 'tag-blue' : 'tag-grey')))}}">
+          {{item.record && item.record.type === 'CHECK' ? '已打卡' : (item.record ? '已补卡' : (!item.inWindow ? '未到时间' : (item.dueToday ? '去打卡' : '今日无需')))}}
         </view>
       </view>
+      <image wx:if="{{item.record && item.record.image}}" class="record-image" src="{{item.record.image}}" mode="aspectFill" />
       <view class="item-foot" wx:if="{{!item.record && item.dueToday}}">
         <text class="makeup-link" catchtap="goMakeup">漏打？去日历补卡</text>
       </view>
@@ -79,4 +85,43 @@
       {{partnerName}} 还没有设置打卡项
     </view>
   </block>
+</view>
+
+<!-- 打卡弹层 -->
+<view class="mask" wx:if="{{showCheck}}" bindtap="closeCheck">
+  <view class="sheet" catchtap="stopPropagation">
+    <view class="sheet-title">打卡 · {{checkItemName}}</view>
+
+    <textarea
+      class="note-input"
+      placeholder="今天的心得（可留空）"
+      maxlength="200"
+      value="{{checkNote}}"
+      bindinput="onCheckNote"
+    />
+
+    <view class="image-label">
+      照片
+      <text wx:if="{{checkItemImageRequired}}" class="required">必传</text>
+      <text wx:else class="muted">选填</text>
+    </view>
+    <view class="check-image-box">
+      <block wx:if="{{checkImage}}">
+        <image class="check-preview" src="{{checkImage}}" mode="aspectFill" />
+        <view class="check-image-actions">
+          <text class="cover-btn" bindtap="chooseCheckImage">重选</text>
+          <text class="cover-btn cover-del" bindtap="removeCheckImage">删除</text>
+        </view>
+      </block>
+      <view wx:else class="cover-empty" bindtap="chooseCheckImage">
+        <text class="cover-plus">+</text>
+        <text class="muted">拍照或相册</text>
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <button class="btn btn-ghost flex1" bindtap="closeCheck">取消</button>
+      <button class="btn flex1" style="margin-left:20rpx;" bindtap="submitCheck">确认打卡</button>
+    </view>
+  </view>
 </view>

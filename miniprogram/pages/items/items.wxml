@@ -3,10 +3,15 @@
 
   <view class="card" style="margin-top:24rpx;" wx:for="{{items}}" wx:key="id">
     <view class="row">
-      <view class="flex1">
+      <image wx:if="{{item.coverImage}}" class="item-cover" src="{{item.coverImage}}" mode="aspectFill" />
+      <view class="flex1" style="margin-left:{{item.coverImage ? '20rpx' : '0'}};">
         <view class="item-name">{{item.name}}</view>
         <view class="muted" style="margin-top:8rpx;">
-          {{item.scheduleType === 'DAILY' ? '每天打卡' : '每周 ' + item.weekdays.join('、') + ' 打卡'}}
+          {{item.scheduleType === 'DAILY' ? '每天' : '每周 ' + item.weekdays.join('、')}}
+          <text wx:if="{{item.windowStart}}"> · {{item.windowStart}}-{{item.windowEnd}}</text>
+        </view>
+        <view class="item-tags">
+          <text wx:if="{{item.imageRequired}}" class="tag tag-orange">需图片</text>
         </view>
       </view>
       <view class="ops">
@@ -24,8 +29,72 @@
   <view class="sheet" catchtap="stopPropagation">
     <view class="sheet-title">{{editingId ? '编辑打卡项' : '新建打卡项'}}</view>
 
+    <!-- 预置模板 -->
+    <view wx:if="{{!editingId}}">
+      <view class="field-label">快速套用</view>
+      <view class="preset-row">
+        <view
+          wx:for="{{presets}}"
+          wx:key="name"
+          class="preset"
+          data-index="{{index}}"
+          bindtap="applyPreset"
+        >
+          <view class="preset-name">{{item.name}}</view>
+          <view class="preset-time">{{item.windowStart}}-{{item.windowEnd}}</view>
+        </view>
+      </view>
+    </view>
+
     <view class="field-label">名称</view>
     <input placeholder="例如：早起 / 健身 / 读书" maxlength="32" value="{{form.name}}" bindinput="onName" />
+
+    <!-- 配图 -->
+    <view class="field-label">配图（选填）</view>
+    <view class="cover-box">
+      <block wx:if="{{form.coverImage}}">
+        <image class="cover-preview" src="{{form.coverImage}}" mode="aspectFill" />
+        <view class="cover-actions">
+          <text class="cover-btn" bindtap="chooseCover">更换</text>
+          <text class="cover-btn cover-del" bindtap="removeCover">移除</text>
+        </view>
+      </block>
+      <view wx:else class="cover-empty" bindtap="chooseCover">
+        <text class="cover-plus">+</text>
+        <text class="muted">选择图片</text>
+      </view>
+    </view>
+
+    <view class="switch-row" bindtap="toggleImageRequired">
+      <view>
+        <view class="switch-label">打卡必须上传图片</view>
+        <view class="muted" style="margin-top:4rpx;">开启后不传图无法打卡</view>
+      </view>
+      <view class="switch {{form.imageRequired ? 'switch-on' : ''}}">
+        <view class="switch-dot"></view>
+      </view>
+    </view>
+
+    <!-- 时间窗 -->
+    <view class="switch-row" bindtap="toggleUseWindow">
+      <view>
+        <view class="switch-label">限制打卡时间</view>
+        <view class="muted" style="margin-top:4rpx;">只在指定时间段内允许打卡</view>
+      </view>
+      <view class="switch {{form.useWindow ? 'switch-on' : ''}}">
+        <view class="switch-dot"></view>
+      </view>
+    </view>
+
+    <view class="time-row" wx:if="{{form.useWindow}}">
+      <picker class="time-picker" mode="time" value="{{form.startDisplay || '06:30'}}" bindchange="setStart">
+        <view class="time-value">{{form.startDisplay || '开始时间'}}</view>
+      </picker>
+      <text class="time-sep">至</text>
+      <picker class="time-picker" mode="time" value="{{form.endDisplay || '08:00'}}" bindchange="setEnd">
+        <view class="time-value">{{form.endDisplay || '结束时间'}}</view>
+      </picker>
+    </view>
 
     <view class="field-label">频率</view>
     <view class="type-row">

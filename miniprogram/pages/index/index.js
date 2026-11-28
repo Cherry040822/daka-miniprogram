@@ -16,7 +16,14 @@ Page({
     partnerRecordMap: {},
     partnerDone: 0,
     partnerDue: 0,
-    loading: true
+    loading: true,
+    // 打卡弹层
+    showCheck: false,
+    checkItemId: null,
+    checkItemName: '',
+    checkItemImageRequired: false,
+    checkNote: '',
+    checkImage: ''
   },
 
   onShow() {
@@ -60,7 +67,9 @@ Page({
         const list = (items || []).map((it) => ({
           ...it,
           record: recordMap[it.id] || null,
-          dueToday: this.isDueToday(it)
+          dueToday: this.isDueToday(it),
+          inWindow: this.isInWindow(it),
+          windowText: it.windowStart ? `${it.windowStart}-${it.windowEnd}` : ''
         }));
         this.setData({
           items: list,
@@ -102,6 +111,17 @@ Page({
     return (item.weekdays || []).indexOf(weekday) >= 0;
   },
 
+  /** 当前时间是否在打卡时间窗内 */
+  isInWindow(item) {
+    if (!item.windowStart || !item.windowEnd) {
+      return true;
+    }
+    const now = new Date();
+    const p = (n) => (n < 10 ? '0' + n : '' + n);
+    const cur = `${p(now.getHours())}:${p(now.getMinutes())}`;
+    return cur >= item.windowStart && cur <= item.windowEnd;
+  },
+
   tapItem(e) {
     const id = e.currentTarget.dataset.id;
     const item = this.data.items.find((it) => it.id === id);
@@ -110,6 +130,10 @@ Page({
     }
     if (item.record && item.record.type === 'CHECK') {
       wx.showToast({ title: '今天已经打卡了', icon: 'none' });
+      return;
+    }
+    if (!item.inWindow) {
+      wx.showToast({ title: `可打卡时间 ${item.windowText}`, icon: 'none' });
       return;
     }
     if (!item.dueToday) {
@@ -128,27 +152,89 @@ Page({
     this.doCheck(id);
   },
 
+  /** 打开打卡弹层 */
   doCheck(itemId) {
-    wx.showModal({
-      title: '确认打卡',
-      editable: true,
-      placeholderText: '写点什么（可留空）',
+    const item = this.data.items.find((it) => it.id === itemId);
+    this.setData({
+      showCheck: true,
+      checkItemId: itemId,
+      checkItemName: item ? item.name : '',
+      checkItemImageRequired: !!(item && item.imageRequired),
+      checkNote: '',
+      checkImage: ''
+    });
+  },
+
+  closeCheck() {
+    this.setData({ showCheck: false });
+  },
+
+  onCheckNote(e) {
+    this.setData({ checkNote: e.detail.value });
+  },
+
+  chooseCheckImage() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sizeType: ['compressed'],
       success: (res) => {
-        if (!res.confirm) {
-          return;
-        }
-        request({
-          path: '/api/check',
-          method: 'POST',
-          data: { itemId, note: res.content || '' },
-          showLoading: true
-        }).then(() => {
-          wx.showToast({ title: '打卡成功', icon: 'success' });
-          this.load();
-        }).catch(() => {});
+        const path = res.tempFiles[0].tempFilePath;
+        this.compressToBase64(path, 800, 60).then((b64) => {
+          this.setData({ checkImage: b64 });
+        });
       }
     });
   },
+
+  removeCheckImage() {
+    this.setData({ checkImage: '' });
+  },
+
+  compressToBase64(path, maxWidth, quality) {
+    return new Promise((resolve) => {
+      wx.compressImage({
+        src: path,
+        quality,
+        success: (c) => {
+          wx.getFileSystemManager().readFile({
+            filePath: c.tempFilePath,
+            encoding: 'base64',
+            success: (r) => resolve('data:image/jpeg;base64,' + r.data),
+            fail: () => resolve('')
+          });
+        },
+        fail: () => {
+          wx.getFileSystemManager().readFile({
+            filePath: path,
+            encoding: 'base64',
+            success: (r) => resolve('data:image/jpeg;base64,' + r.data),
+            fail: () => resolve('')
+          });
+        }
+      });
+    });
+  },
+
+  submitCheck() {
+    const { checkItemId, checkNote, checkImage, checkItemImageRequired } = this.data;
+    if (checkItemImageRequired && !checkImage) {
+      wx.showToast({ title: '该打卡项需要上传图片', icon: 'none' });
+      return;
+    }
+    request({
+      path: '/api/check',
+      method: 'POST',
+      data: { itemId: checkItemId, note: checkNote || '', image: checkImage || null },
+      showLoading: true
+    }).then(() => {
+      this.setData({ showCheck: false });
+      wx.showToast({ title: '打卡成功', icon: 'success' });
+      this.load();
+    }).catch(() => {});
+  },
+
+  stopPropagation() {},
 
   goMakeup() {
     wx.switchTab({ url: '/pages/calendar/calendar' });

@@ -25,7 +25,13 @@ Page({
     // 补卡：日历是 tabBar 页，不能带参跳转，所以在这里选打卡项
     items: [],
     makeupItemId: null,
-    makeupItemName: ''
+    makeupItemName: '',
+    makeupImageRequired: false,
+    // 补卡弹层
+    showMakeup: false,
+    makeupDate: '',
+    makeupNote: '',
+    makeupImage: ''
   },
 
   onLoad() {
@@ -129,7 +135,8 @@ Page({
     const item = this.data.items.find((it) => it.id === id);
     this.setData({
       makeupItemId: this.data.makeupItemId === id ? null : id,
-      makeupItemName: item ? item.name : ''
+      makeupItemName: item ? item.name : '',
+      makeupImageRequired: !!(item && item.imageRequired)
     });
   },
 
@@ -147,25 +154,62 @@ Page({
       wx.showToast({ title: '今天或未来不支持补卡', icon: 'none' });
       return;
     }
-    wx.showModal({
-      title: '补卡：' + this.data.makeupItemName,
-      editable: true,
-      placeholderText: '补卡说明（可留空）',
+    this.setData({ showMakeup: true, makeupDate: date, makeupNote: '', makeupImage: '' });
+  },
+
+  closeMakeup() {
+    this.setData({ showMakeup: false });
+  },
+
+  onMakeupNote(e) {
+    this.setData({ makeupNote: e.detail.value });
+  },
+
+  chooseMakeupImage() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sizeType: ['compressed'],
       success: (res) => {
-        if (!res.confirm) {
-          return;
-        }
-        request({
-          path: '/api/check/makeup',
-          method: 'POST',
-          data: { itemId: this.data.makeupItemId, date, note: res.content || '' },
-          showLoading: true
-        }).then(() => {
-          wx.showToast({ title: '补卡成功', icon: 'success' });
-          this.loadMonth();
-          this.loadRecords(date);
-        }).catch(() => {});
+        const path = res.tempFiles[0].tempFilePath;
+        wx.compressImage({
+          src: path,
+          quality: 60,
+          success: (c) => {
+            wx.getFileSystemManager().readFile({
+              filePath: c.tempFilePath,
+              encoding: 'base64',
+              success: (r) => this.setData({ makeupImage: 'data:image/jpeg;base64,' + r.data }),
+              fail: () => {}
+            });
+          }
+        });
       }
     });
-  }
+  },
+
+  removeMakeupImage() {
+    this.setData({ makeupImage: '' });
+  },
+
+  submitMakeup() {
+    const { makeupItemId, makeupDate, makeupNote, makeupImage, makeupImageRequired } = this.data;
+    if (makeupImageRequired && !makeupImage) {
+      wx.showToast({ title: '该打卡项需要上传图片', icon: 'none' });
+      return;
+    }
+    request({
+      path: '/api/check/makeup',
+      method: 'POST',
+      data: { itemId: makeupItemId, date: makeupDate, note: makeupNote || '', image: makeupImage || null },
+      showLoading: true
+    }).then(() => {
+      this.setData({ showMakeup: false });
+      wx.showToast({ title: '补卡成功', icon: 'success' });
+      this.loadMonth();
+      this.loadRecords(makeupDate);
+    }).catch(() => {});
+  },
+
+  stopPropagation() {}
 });

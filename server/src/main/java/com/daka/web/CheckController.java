@@ -39,7 +39,7 @@ public class CheckController {
     public ApiResponse<Dtos.RecordVO> check(@RequestBody Dtos.CheckReq req, HttpServletRequest request) {
         String openid = Openids.from(request);
         requireChecker(openid);
-        DakaRecord r = checkService.check(openid, req.itemId(), req.note());
+        DakaRecord r = checkService.check(openid, req.itemId(), req.note(), req.image());
         return ApiResponse.ok(toVO(r, openid));
     }
 
@@ -54,7 +54,7 @@ public class CheckController {
         } catch (DateTimeParseException e) {
             throw new BizException("日期格式应为 yyyy-MM-dd");
         }
-        DakaRecord r = checkService.makeup(openid, req.itemId(), date, req.note());
+        DakaRecord r = checkService.makeup(openid, req.itemId(), date, req.note(), req.image());
         return ApiResponse.ok(toVO(r, openid));
     }
 
@@ -136,7 +136,7 @@ public class CheckController {
         DakaItem item = itemMap.get(r.getItemId());
         return new Dtos.RecordVO(r.getId(), r.getItemId(),
                 item == null ? "已删除" : item.getName(),
-                r.getCheckDate().toString(), r.getType().name(), r.getNote(),
+                r.getCheckDate().toString(), r.getType().name(), r.getNote(), r.getImage(),
                 r.getCreatedAt() == null ? null : r.getCreatedAt().format(TIME_FMT));
     }
 }

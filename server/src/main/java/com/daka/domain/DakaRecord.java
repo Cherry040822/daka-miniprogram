@@ -44,6 +44,11 @@ public class DakaRecord {
     @Column(length = 200)
     private String note;
 
+    /** 打卡照片，base64，可空 */
+    @Lob
+    @Column(name = "image")
+    private String image;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

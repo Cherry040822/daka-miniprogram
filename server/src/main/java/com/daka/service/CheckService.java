@@ -25,11 +25,20 @@ public class CheckService {
 
     /** 正式打卡。只能打今天，时间由服务端生成。 */
     @Transactional
-    public DakaRecord check(String ownerOpenid, Long itemId, String note) {
+    public DakaRecord check(String ownerOpenid, Long itemId, String note, String image) {
         DakaItem item = itemRepo.findByIdAndOwnerOpenid(itemId, ownerOpenid)
                 .orElseThrow(() -> new BizException("打卡项不存在"));
         if (!Boolean.TRUE.equals(item.getEnabled())) {
             throw new BizException("该打卡项已停用");
+        }
+        // 时间窗校验：当前时间必须在允许打卡的区间内
+        java.time.LocalTime now = java.time.LocalTime.now();
+        if (!ItemService.inWindow(item, now)) {
+            throw new BizException(String.format("该打卡项可打卡时间为 %s - %s，现在不在时间范围内",
+                    ItemService.fmtTime(item.getWindowStart()), ItemService.fmtTime(item.getWindowEnd())));
+        }
+        if (Boolean.TRUE.equals(item.getImageRequired()) && (image == null || image.isBlank())) {
+            throw new BizException("该打卡项需要上传图片");
         }
         LocalDate today = LocalDate.now();
         if (recordRepo.existsByItemIdAndCheckDateAndType(itemId, today, DakaRecord.RecordType.CHECK)) {
@@ -41,6 +50,7 @@ public class CheckService {
         r.setCheckDate(today);
         r.setType(DakaRecord.RecordType.CHECK);
         r.setNote(trimNote(note));
+        r.setImage(image);
         return recordRepo.save(r);
     }
 
@@ -49,7 +59,7 @@ public class CheckService {
      * 补卡不会被当作正式打卡计入，只在统计里标注"漏了但已补"。
      */
     @Transactional
-    public DakaRecord makeup(String ownerOpenid, Long itemId, LocalDate date, String note) {
+    public DakaRecord makeup(String ownerOpenid, Long itemId, LocalDate date, String note, String image) {
         DakaItem item = itemRepo.findByIdAndOwnerOpenid(itemId, ownerOpenid)
                 .orElseThrow(() -> new BizException("打卡项不存在"));
         LocalDate today = LocalDate.now();
@@ -65,6 +75,9 @@ public class CheckService {
         if (!ItemService.dueOn(item, date)) {
             throw new BizException("该日期这个打卡项本来就无需打卡");
         }
+        if (Boolean.TRUE.equals(item.getImageRequired()) && (image == null || image.isBlank())) {
+            throw new BizException("该打卡项需要上传图片");
+        }
         if (recordRepo.existsByItemIdAndCheckDateAndType(itemId, date, DakaRecord.RecordType.CHECK)) {
             throw new BizException("该日期已有正式打卡，无需补卡");
         }
@@ -77,6 +90,7 @@ public class CheckService {
         r.setCheckDate(date);
         r.setType(DakaRecord.RecordType.MAKEUP);
         r.setNote(trimNote(note));
+        r.setImage(image);
         return recordRepo.save(r);
     }
 

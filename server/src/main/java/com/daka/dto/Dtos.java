@@ -18,20 +18,25 @@ public class Dtos {
 
     public record ItemReq(@NotBlank @Size(max = 32) String name,
                           @Pattern(regexp = "DAILY|WEEKLY") String scheduleType,
-                          List<Integer> weekdays) {
+                          List<Integer> weekdays,
+                          String coverImage,
+                          Boolean imageRequired,
+                          String windowStart,
+                          String windowEnd) {
     }
 
-    public record ItemVO(Long id, String name, String scheduleType, List<Integer> weekdays, boolean enabled) {
+    public record ItemVO(Long id, String name, String scheduleType, List<Integer> weekdays, boolean enabled,
+                         String coverImage, boolean imageRequired, String windowStart, String windowEnd) {
     }
 
-    public record CheckReq(Long itemId, String note) {
+    public record CheckReq(Long itemId, String note, String image) {
     }
 
-    public record MakeupReq(Long itemId, @NotBlank String date, String note) {
+    public record MakeupReq(Long itemId, @NotBlank String date, String note, String image) {
     }
 
     public record RecordVO(Long id, Long itemId, String itemName, String checkDate,
-                           String type, String note, String createdAt) {
+                           String type, String note, String image, String createdAt) {
     }
 
     public record BindReq(String partnerOpenid) {

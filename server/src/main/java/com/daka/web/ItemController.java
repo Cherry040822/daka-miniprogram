@@ -39,7 +39,9 @@ public class ItemController {
         if (req == null || req.name() == null || req.name().isBlank()) {
             throw new BizException("请填写打卡项名称");
         }
-        return ApiResponse.ok(toVO(itemService.create(openid, req.name(), req.scheduleType(), req.weekdays())));
+        DakaItem draft = itemService.fromRequest(req.name(), req.scheduleType(), req.weekdays(),
+                req.coverImage(), req.imageRequired(), req.windowStart(), req.windowEnd());
+        return ApiResponse.ok(toVO(itemService.create(openid, draft)));
     }
 
     @PutMapping("/{id}")
@@ -47,10 +49,10 @@ public class ItemController {
                                            HttpServletRequest request) {
         String openid = Openids.from(request);
         requireChecker(openid);
-        return ApiResponse.ok(toVO(itemService.update(openid, id,
-                req == null ? null : req.name(),
-                req == null ? null : req.scheduleType(),
-                req == null ? null : req.weekdays())));
+        DakaItem patch = req == null ? new DakaItem()
+                : itemService.fromRequest(req.name(), req.scheduleType(), req.weekdays(),
+                req.coverImage(), req.imageRequired(), req.windowStart(), req.windowEnd());
+        return ApiResponse.ok(toVO(itemService.update(openid, id, patch)));
     }
 
     @DeleteMapping("/{id}")
@@ -86,6 +88,8 @@ public class ItemController {
 
     static Dtos.ItemVO toVO(DakaItem item) {
         return new Dtos.ItemVO(item.getId(), item.getName(), item.getScheduleType().name(),
-                ItemService.parseWeekdays(item.getWeekdays()), Boolean.TRUE.equals(item.getEnabled()));
+                ItemService.parseWeekdays(item.getWeekdays()), Boolean.TRUE.equals(item.getEnabled()),
+                item.getCoverImage(), Boolean.TRUE.equals(item.getImageRequired()),
+                ItemService.fmtTime(item.getWindowStart()), ItemService.fmtTime(item.getWindowEnd()));
     }
 }

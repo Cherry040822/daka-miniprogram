@@ -185,3 +185,99 @@
 .flex1 {
   flex: 1;
 }
+
+/* 补卡弹层 */
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 20, 35, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 36rpx 32rpx calc(36rpx + env(safe-area-inset-bottom));
+}
+
+.sheet-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+
+.note-input {
+  width: 100%;
+  height: 140rpx;
+  background: #F7F8FC;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.image-label {
+  font-size: 26rpx;
+  color: #6B7488;
+  margin: 28rpx 0 16rpx;
+}
+
+.required {
+  color: #E5484D;
+  font-size: 24rpx;
+  margin-left: 8rpx;
+}
+
+.check-image-box {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.check-preview {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 16rpx;
+}
+
+.check-image-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.cover-empty {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 16rpx;
+  background: #F7F8FC;
+  border: 2rpx dashed #D6DEFB;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-plus {
+  font-size: 48rpx;
+  color: #A8B0C2;
+  line-height: 1;
+}
+
+.cover-btn {
+  font-size: 26rpx;
+  color: #4A6CF7;
+}
+
+.cover-del {
+  color: #E5484D;
+}
+
+.sheet-actions {
+  display: flex;
+  margin-top: 44rpx;
+}

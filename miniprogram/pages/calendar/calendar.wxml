@@ -79,3 +79,43 @@
     <button class="btn" style="margin-top:24rpx;" bindtap="goMakeup">为选中日期补卡</button>
   </view>
 </view>
+
+<!-- 补卡弹层 -->
+<view class="mask" wx:if="{{showMakeup}}" bindtap="closeMakeup">
+  <view class="sheet" catchtap="stopPropagation">
+    <view class="sheet-title">补卡 · {{makeupItemName}}</view>
+    <view class="muted" style="text-align:center;margin-bottom:20rpx;">补卡日期：{{makeupDate}}</view>
+
+    <textarea
+      class="note-input"
+      placeholder="补卡说明（可留空）"
+      maxlength="200"
+      value="{{makeupNote}}"
+      bindinput="onMakeupNote"
+    />
+
+    <view class="image-label">
+      照片
+      <text wx:if="{{makeupImageRequired}}" class="required">必传</text>
+      <text wx:else class="muted">选填</text>
+    </view>
+    <view class="check-image-box">
+      <block wx:if="{{makeupImage}}">
+        <image class="check-preview" src="{{makeupImage}}" mode="aspectFill" />
+        <view class="check-image-actions">
+          <text class="cover-btn" bindtap="chooseMakeupImage">重选</text>
+          <text class="cover-btn cover-del" bindtap="removeMakeupImage">删除</text>
+        </view>
+      </block>
+      <view wx:else class="cover-empty" bindtap="chooseMakeupImage">
+        <text class="cover-plus">+</text>
+        <text class="muted">拍照或相册</text>
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <button class="btn btn-ghost flex1" bindtap="closeMakeup">取消</button>
+      <button class="btn flex1" style="margin-left:20rpx;" bindtap="submitMakeup">确认补卡</button>
+    </view>
+  </view>
+</view>
