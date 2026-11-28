@@ -116,6 +116,10 @@ globalData: {
 3. 任一方在「配对绑定」页复制自己的**身份码**发给对方
 4. 对方粘贴身份码 → 发送绑定申请 → 原方在「待我确认」里点同意
 
+> 数据库里残留了几条 openid 为 `p2-c` / `p2-s` / `deploy-checker-001` 的验证数据，
+> 不影响正常使用。需要清空可在 MySQL 客户端连 `10.32.109.77:3306` 执行
+> `DELETE FROM daka_record; DELETE FROM daka_item; DELETE FROM binding; DELETE FROM daily_report; DELETE FROM app_user;`
+
 ## 五、页面说明
 
 | 页面 | 打卡者 | 监管者 |
